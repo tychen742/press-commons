@@ -17,6 +17,9 @@ parts:
     chapters:
       - file: pages/git-basics
       - file: pages/model-access
+  - caption: "Case Organizations"
+    chapters:
+      - file: pages/case_organizations
   - caption: "Cheat Sheets"
     chapters:
       - file: pages/ai_concepts_cheat_sheet
