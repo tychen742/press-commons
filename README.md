@@ -56,6 +56,10 @@ pages:
 - Put the slots where a book could reasonably differ (examples, extra commands, book-specific notes). Do not slot everything; if most of a page would change for a book, that content belongs in the book's own page.
 - Use `mode: replace` sparingly, for a default that is wrong for the book (for example a Python install step in a C# book). Prefer append so shared text keeps improving everywhere.
 
+## Numbered Links
+
+A commons page links to another commons page with `` {doc}`Title <page>` ``. A book that shows numbers in its links sets `numbered_links: true` in `commons.yml`; its copies then use `` {numref}`{number} {name} <page>` `` instead. The book must provide file-name targets for `numref`, as cscs does with `_ext/numbered_links.py`.
+
 ## Citing Sources
 
 A page that adapts or quotes a source cites it the way the books do: a footnote at the point of use whose text carries `` {cite}`key` ``, under a closing Footnotes label. Use ```` ```{rubric} Footnotes ``` ```` rather than a `## Footnotes` heading: a heading whose section holds only footnotes starts with a transition, which docutils reports as an error, and ccs builds with `--warningiserror`.

@@ -10,6 +10,7 @@ A book lists the pages it uses in `commons.yml` at its root:
       book_folder: ais
       python_version: "3.13"
     bibfile: references.bib                # optional; the book's BibTeX file (default references.bib)
+    numbered_links: true                   # optional; link synced pages by number and title (default false)
     pages:
       - page: python-installation          # pages/python-installation.ipynb
         file: development_setup/python_installation.ipynb   # relative to target_dir; same extension as the page
@@ -101,12 +102,15 @@ def add_marker(text: str, page: str, ext: str, intro: str | None) -> str | None:
 
 
 def render(page: str, variables: dict, figure_prefix: str, intro: str | None = None,
-           links: dict | None = None, slots: dict | None = None) -> tuple[str, set[str]]:
+           links: dict | None = None, slots: dict | None = None,
+           numbered_links: bool = False) -> tuple[str, set[str]]:
     """Return the page text with placeholders filled, figure and page links rewritten, and the marker added.
 
     `links` maps commons page names to doc paths in the target (relative to this page).
     Links to commons pages the target does not include become plain text: the commons
     site is for staff (not students or the public), so readers cannot follow them.
+    With `numbered_links`, links to included pages show the number and title the build fills in;
+    the book must provide file-name targets for {numref} (cscs `_ext/numbered_links.py`).
     A notebook page is returned as notebook JSON, with the changes made in its Markdown cells.
 
     A page marks places a book may customize with `<!-- slot: name -->default<!-- /slot: name -->`.
@@ -140,6 +144,8 @@ def render(page: str, variables: dict, figure_prefix: str, intro: str | None = N
                 label, target = m.group(1), m.group(2)
                 if not page_exists(target):
                     return m.group(0)
+                if target in links and numbered_links:
+                    return f"{{numref}}`{{number}} {{name}} <{links[target].rsplit('/', 1)[-1]}>`"
                 if target in links:
                     return f"{{doc}}`{label} <{links[target]}>`" if label else f"{{doc}}`{links[target]}`"
                 # Students cannot open the commons site, so readers get the title as plain text.
@@ -290,7 +296,7 @@ def sync_book(book: Path, check: bool) -> int:
         prefix = os.path.relpath(fig_dir, out.parent).replace(os.sep, "/") + "/"
         links = {p: os.path.splitext(os.path.relpath(o, out.parent))[0].replace(os.sep, "/") for p, o in outputs.items()}
         text, figures = render(entry["page"], variables, prefix, entry.get("intro"), links,
-                              load_slots(entry, book))
+                              load_slots(entry, book), bool(cfg.get("numbered_links", False)))
         keys = cited_keys(text)
         check_cites(entry["page"], keys)
         if use_bibtex:
